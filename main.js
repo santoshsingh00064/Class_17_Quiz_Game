@@ -1,104 +1,119 @@
+// get the html elements using the dom
 
-//Perp.....
-const progressBar = document.getElementById("progress");
-const timerElement = document.getElementById("timer");
-const questionElement = document.getElementById("question");
-const answerButtons = document.getElementById("answer-buttons");
-const nextButton = document.getElementById("next-btn");
+const guessInput = document.getElementById("guessInput");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+const resetBtn = document.getElementById("resetBtn");
+const attemptsDisplay = document.getElementById("attempts");
+const gamesDisplay = document.getElementById("games");
+const pointsDisplay = document.getElementById("points");
 
-let score = 0;
-let timer;
-let timeLeft = 15;
-let currentQuestionIndex = 0;
 
-const questions = [
-    {
-        question: "What is React?",
-        answer: [
-            { text: "React is Backend", correct: false },
-            { text: "React is database", correct: false },
-            { text: "React is javascript library", correct: true },
-            { text: "None of the above", correct: false },
-        ]
-    },
-    {
-        question: "What is CSS?",
-        answer: [
-            { text: "CSS is Styling lang", correct: true },
-            { text: "css is database", correct: false },
-            { text: "css is javascript library", correct: false },
-            { text: "None of the above", correct: false },
-        ]
+let randomNumber = Math.floor(Math.random() * 100) + 1;
+console.log("randomNumber", randomNumber)
+
+
+// init attemps, games and points
+
+let attempts = 0;
+let totalGames = 0;
+let totalPoints = 0;
+
+// function to check the users guess
+
+function checkGuess() {
+    const userGuess = Number(guessInput.value);
+    // console.log(userGuess);
+
+    // check if the input is valid or not
+    if (!userGuess || userGuess < 1 || userGuess > 100) {
+        message.textContent = "Please enter valid number";
+        message.style.color = "red";
+        return; //stop the further execution
     }
-];
 
-function startQuiz() {
-    score = 0;
-    currentQuestionIndex = 0;
-    timeLeft = 15;
-    showQuestion();
-    updateProgress();
-    startTimer();
-}
+    // increment the attempt counter
+    attempts++;
+    attemptsDisplay.textContent = attempts; //update the attempts display
 
-function showQuestion() {
-    const currentQuestion = questions[currentQuestionIndex]; // Fixed: questions array
-    questionElement.textContent = currentQuestion.question;
-    
-    // Clear previous buttons
-    answerButtons.innerHTML = "";
-    
-    currentQuestion.answer.forEach((answer, index) => { // Fixed: answer property
-        const button = document.createElement("button");
-        button.textContent = answer.text;
-        button.className = "answer-btn";
-        button.addEventListener("click", () => selectAnswer(answer.correct, index));
-        answerButtons.appendChild(button);
-    });
-}
 
-function selectAnswer(isCorrect, index) {
-    clearInterval(timer);
-    const buttons = document.querySelectorAll(".answer-btn");
-    buttons.forEach((btn, i) => {
-        btn.disabled = true;
-        if (i === index) btn.style.backgroundColor = isCorrect ? "green" : "red";
-    });
-    
-    if (isCorrect) {
-        score++;
-    }
-    
-    nextButton.style.display = "block";
-}
+    // campare the userguess and random number
 
-function updateProgress() {
-    const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
-    if (progressBar) progressBar.style.width = progress + "%";
-}
+    if (userGuess === randomNumber) {
+        message.textContent = `Congratulations you guesses in ${attempts} attempts`;
+        message.style.color = "green";
+        calculatePoints();
+        updateGame();
+        disableGame();
 
-function startTimer() {
-    timer = setInterval(() => {
-        timeLeft--;
-        if (timerElement) timerElement.textContent = timeLeft;
-        if (timeLeft <= 0) {
-            selectAnswer(false, -1); // Time up
-        }
-    }, 1000);
-}
-
-nextButton.addEventListener("click", () => {
-    clearInterval(timer);
-    currentQuestionIndex++;
-    if (currentQuestionIndex < questions.length) {
-        timeLeft = 15;
-        showQuestion();
-        updateProgress();
-        nextButton.style.display = "none";
-        startTimer();
+    } else if (userGuess < randomNumber) {
+        // if the guess is to low
+        message.textContent = "guess is too low"
+        message.style.color = "red"
     } else {
-        alert(`Quiz finished! Score: ${score}/${questions.length}`);
+        // guess is too high
+        message.textContent = "Too High try again";
+        message.style.color = "red"
     }
-});
 
-startQuiz();
+    // if attempt exceeds more that 5, reset the game automatically
+    if(attempts >=5){
+        message.textContent = "You have exceeded 5 attempts. Game will restart now. Better luck";
+        message.style.color = "white";
+        updateGame();
+        setTimeout(resetGame, 2000); //2000 milliseconds = 2seconds
+    }
+
+
+}
+
+
+// function to reset the game
+function resetGame() {
+
+    // randomNumber = Math.floor(Math.random() * 100) + 1;
+    
+    // resetting the attemps
+    attempts = 0;
+    attemptsDisplay.textContent = attempts;
+
+    guessInput.value = "";
+    message.textContent = "";
+
+    // re-enable the input and button 
+    guessInput.disabled = false;
+    submitBtn.disabled = false;
+
+
+}
+
+// function to calc the points based on the user attempts
+
+function calculatePoints() {
+    if(attempts <=5){
+        totalPoints += 10;  //very good
+    } else if(attempts <=10){ //good
+        totalPoints += 5; //totalpoints = totalpoints + 5
+    } else {
+        totalPoints += 2; //not good
+    }
+}
+
+
+// function to update the total games and display the message
+function updateGame() {
+    totalGames++;
+    gamesDisplay.textContent = totalGames;
+    pointsDisplay.textContent = totalPoints;
+}
+
+// function to disable the input and button
+function disableGame() {
+    guessInput.disabled = true;
+    submitBtn.disabled = true;
+}
+
+
+submitBtn.addEventListener("click", checkGuess);
+
+resetBtn.addEventListener("click", resetGame)

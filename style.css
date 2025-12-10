@@ -1,31 +1,46 @@
-body {
+
+
+.container {
+    background-color: rgb(236, 135, 124);
+    padding: 40px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    height: 100vh;
-    background-color: bisque;
+    justify-content: center;
 }
 
-.quiz-container {
-    background-color: skyblue;
-    padding: 50px;
-    width: 500px;
-    text-align: center;
-    
-}
-
-#question {
-    font-size: 20px;
+.userGuess {
+    padding: 10px;
+    width: 50%;
     margin: 20px;
 }
 
-.btn-container {
-    display: flex;
-    flex-direction: column;
+button {
+    background-color: burlywood;
+    color: black;
+    padding: 10px;
 }
 
-.btn {
+#resetBtn {
+    background-color: brown;
+    color: white;
+}
+
+button:hover {
     background-color: bisque;
-    padding: 10px;
-    margin: 10px;
+}
+
+#resetBtn:hover {
+    background-color: rgb(233, 112, 112);
+    color: white;
+}
+
+#message {
+    font-size: 24px;
+    font-variant: small-caps;
+    font-weight: bolder;
+    color: rgb(220, 97, 2);
+    background-color: black;
+    border: 3px double black;
+    padding: 5px;
 }
